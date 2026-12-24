@@ -271,7 +271,7 @@ function fil(n, noY) { return S.data[n].filter((r) => Object.entries(S.f).every(
 function opts(k) {
   const D = S.data, U = (n, f) => [...new Set(D[n].map(f).filter(Boolean))].sort();
   return {y: () => [...new Set(YRD.flatMap((n) => D[n].map(yr)).filter(Boolean))].sort().reverse(), j: () => [...new Set(J4.flatMap((n) => D[n].map((r) => jbt(n, r))).filter(Boolean))].sort(), p: () => PER, k: () => U('Inovasi', (r) => r['Kategori']), c: () => PO,
-    d: () => U('SekPengajar', (r) => r['Daerah']), jn: () => U('HubLuar', (r) => r['Jenis']), kt: () => U('Dasar', (r) => r['Kategori']), u: () => Object.keys(UN), r: () => ['KETUA', 'PENOLONG', 'STAF'], jk: () => ['Objektif', 'Tugas']}[k]();
+    d: () => U('SekPengajar', (r) => r['Daerah']), jn: () => U('HubLuar', (r) => r['Jenis']), kt: () => U('Dasar', (r) => r['Kategori']), u: () => Object.keys(UN), r: () => ['KETUA', 'PENOLONG', 'STAF', 'DEVELOPER'], jk: () => ['Objektif', 'Tugas']}[k]();
 }
 const pl = (k) => `<label class="pl ${S.f[k] ? 'on' : ''}"><span>${LBL[k]}</span><select onchange="setF('${k}',this.value)"><option value="">Semua</option>${opts(k).map((x) => `<option ${S.f[k] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
 function renderFilters(v) {
@@ -346,7 +346,7 @@ let rz, rzw = innerWidth; addEventListener('resize', () => { clearTimeout(rz); r
 function photo(u) { const m = /(?:\/d\/|[?&]id=)([\w-]{20,})/.exec(u || ''); return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w300` : u; }
 const link = (t) => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 function orgTree() {
-  const st = S.data.Staf.filter((s) => s['Aktif'] !== 'Tidak' && s['Jawatan'] !== 'Admin'), ids = new Set(st.map((s) => s['ID']));
+  const st = S.data.Staf.filter((s) => s['Aktif'] !== 'Tidak' && s['Jawatan'] !== 'Admin' && s['Peranan'] !== 'DEVELOPER'), ids = new Set(st.map((s) => s['ID']));
   const kids = (id) => st.filter((s) => s['Penyelia'] === id).sort((a, b) => a['Susunan'] - b['Susunan']);
   const nd = (s) => { const k = kids(s['ID']), ini = s['Nama'].replace(/^(Dr\.?|Prof\.?)\s*/i, '')[0];
     return `<li><div class="oc${S.hs === s['ID'] ? ' hl' : ''}" data-id="${esc(s['ID'])}">${s['Gambar'] ? `<img class="av" src="${esc(photo(s['Gambar']))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="av">${esc(ini)}</div>`}<b>${esc(s['Nama'])}</b><small>${esc(s['Jawatan'])}</small>${s['Catatan'] ? `<em>${esc(s['Catatan'])}</em>` : ''}</div>${k.length ? '<ul>' + k.map(nd).join('') + '</ul>' : ''}</li>`; };
@@ -444,7 +444,7 @@ function doSearch(q) {
   const el = $('#sr'); q = q.trim(); if (!q || !S.data) { el.hidden = true; el.innerHTML = ''; sHits = []; return; }
   const tk = q.toLowerCase().split(/\s+/).filter(Boolean); sHits = []; let html = '';
   SD.forEach(([n, lb, tt, sb]) => {
-    const hit = (S.data[n] || []).filter((r) => { const t = Object.entries(r).filter(([k]) => !['ID', 'Gambar', 'Pautan'].includes(k)).map((x) => x[1]).join(' ').toLowerCase(); return tk.every((x) => t.includes(x)); });
+    const hit = (S.data[n] || []).filter((r) => { if (n === 'Staf' && r['Peranan'] === 'DEVELOPER') return false; const t = Object.entries(r).filter(([k]) => !['ID', 'Gambar', 'Pautan'].includes(k)).map((x) => x[1]).join(' ').toLowerCase(); return tk.every((x) => t.includes(x)); });
     if (!hit.length) return;
     html += `<div class="sg"><span>${ICO[n] || '📋'} ${esc(lb)}</span><span>${hit.length}</span></div>`;
     hit.slice(0, 4).forEach((r) => { sHits.push([n, r]); html += `<div class="si" data-i="${sHits.length - 1}"><b>${hlt(tt(r) || '-', tk)}</b><small>${hlt(sb(r).filter(Boolean).join(' · '), tk)}</small></div>`; });
